@@ -77,15 +77,6 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
               _webViewController?.reload();
             },
           ),
-          IconButton(
-            tooltip: 'Open in Browser',
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedShare01,
-              color: primaryTextColor,
-              size: 20,
-            ),
-            onPressed: _openExternalBrowser,
-          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -127,8 +118,7 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                 if (mounted) {
                   setState(() {
                     _hasError = true;
-                    _errorMessage =
-                        'HTTP error: ${errorResponse.statusCode}';
+                    _errorMessage = 'HTTP error: ${errorResponse.statusCode}';
                   });
                 }
               },

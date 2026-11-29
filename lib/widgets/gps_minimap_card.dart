@@ -616,15 +616,17 @@ class _GpsMinimapCardState extends State<GpsMinimapCard>
     }
 
     return BoxDecoration(
-      color: template.cardBackgroundColor,
+      color: isDark
+          ? template.cardBackgroundColor
+          : const Color(0xF5FFFFFF), // White frosted background in light mode
       borderRadius: BorderRadius.circular(16),
       border: Border.all(
-        color: template.cardBorderColor,
+        color: isDark ? template.cardBorderColor : template.accentColor,
         width: 1.5,
       ),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.6),
+          color: Colors.black.withValues(alpha: isDark ? 0.6 : 0.12),
           blurRadius: 16,
           offset: const Offset(0, 4),
         ),

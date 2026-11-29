@@ -192,10 +192,10 @@ class TemplateSelectScreen extends StatelessWidget {
   Widget _buildTemplateVisualPreview(CardTemplate template, bool isDark) {
     final bgColor = template == CardTemplate.classic
         ? (isDark ? const Color(0xE81A202C) : const Color(0xF5FFFFFF))
-        : template.cardBackgroundColor;
+        : (isDark ? template.cardBackgroundColor : const Color(0xF5FFFFFF));
     final borderColor = template == CardTemplate.classic
         ? (isDark ? Colors.white24 : Colors.black12)
-        : template.cardBorderColor;
+        : (isDark ? template.cardBorderColor : template.accentColor);
 
     return Container(
       width: double.infinity,
