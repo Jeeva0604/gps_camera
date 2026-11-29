@@ -47,7 +47,8 @@ class TemplateSelectScreen extends StatelessWidget {
               ),
             ),
           ),
-          body: ListView.builder(
+          body: SafeArea(
+            child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             itemCount: CardTemplate.values.length,
             itemBuilder: (context, index) {
@@ -164,6 +165,7 @@ class TemplateSelectScreen extends StatelessWidget {
                 ),
               );
             },
+            ),
           ),
         );
       },

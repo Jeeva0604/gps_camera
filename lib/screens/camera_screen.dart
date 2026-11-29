@@ -723,6 +723,7 @@ class _CameraScreenState extends State<CameraScreen>
         MaterialPageRoute(
           builder: (_) => VideoPreviewScreen(
             videoFile: videoFile,
+            gpsData: gpsData,
           ),
         ),
       );

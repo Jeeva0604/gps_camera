@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -147,8 +146,6 @@ class _PreviewScreenState extends State<PreviewScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-
-                  // Mini Map snapshot inside sheet
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: SizedBox(
@@ -184,7 +181,6 @@ class _PreviewScreenState extends State<PreviewScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 16),
                   _buildMetadataTile(
                     label: 'Coordinates',
@@ -286,348 +282,211 @@ class _PreviewScreenState extends State<PreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
+
+    isDark ? const Color(0xFF334155) : const Color(0xFFDCE7FC);
+    final actionLabelColor =
+        isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E293B);
 
     return Scaffold(
-      backgroundColor: isDark ? AppDesign.darkCanvas : AppDesign.lightCanvas,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 14.0),
-          child: Center(
-            child: _buildTopGlassButton(
-              icon: HugeIcons.strokeRoundedArrowLeft01,
-              onTap: () => Navigator.of(context).pop(),
-              isDark: isDark,
-            ),
-          ),
-        ),
-        title: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.05),
-            borderRadius: AppDesign.radiusFull,
-            border: Border.all(
-              color: isDark ? AppDesign.darkBorder : AppDesign.lightBorder,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: AppDesign.emerald,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'STAMPED PHOTO',
-                style: TextStyle(
-                  color: isDark
-                      ? AppDesign.darkTextPrimary
-                      : AppDesign.lightTextPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                ),
-              ),
-            ],
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 14.0),
-            child: Center(
-              child: _buildTopGlassButton(
-                icon: HugeIcons.strokeRoundedInformationCircle,
-                onTap: _showMetadataBottomSheet,
-                isDark: isDark,
-                highlightColor: AppDesign.accent,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Zoomable / Pannable Stamped Image with Modern Card Frame
-          Expanded(
-            child: InteractiveViewer(
-              panEnabled: true,
-              minScale: 0.8,
-              maxScale: 4.0,
-              child: Center(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black
-                              .withValues(alpha: isDark ? 0.6 : 0.15),
-                          blurRadius: 28,
-                          offset: const Offset(0, 10),
+      backgroundColor: bgColor,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Scrollbar(
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        // Top App Bar
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12.0, vertical: 8.0),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedArrowLeft01,
+                                  color: textPrimary,
+                                  size: 24,
+                                ),
+                                onPressed: () => Navigator.of(context).pop(),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Image Preview',
+                                style: TextStyle(
+                                  color: textPrimary,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 18,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: HugeIcon(
+                                  icon: HugeIcons.strokeRoundedMap,
+                                  color: textPrimary,
+                                  size: 24,
+                                ),
+                                onPressed: _showMetadataBottomSheet,
+                              )
+                            ],
+                          ),
                         ),
+
+                        // Main Image Container (takes flexible height, minimum 240 on small displays)
+                        Expanded(
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 240),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16.0, vertical: 4.0),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                width: double.infinity,
+                                color: isDark
+                                    ? const Color(0xFF020617)
+                                    : Colors.black,
+                                child: InteractiveViewer(
+                                  minScale: 0.8,
+                                  maxScale: 4.0,
+                                  child: Center(
+                                    child: Image.file(
+                                      widget.photoFile,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Bottom 4 Action Buttons Row: Download, Map Info, Share, Retake
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildActionSquareButton(
+                                bgColor: const Color(0xFFDBEAFE),
+                                icon: const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedMap,
+                                  color: Color(0xFF2563EB),
+                                  size: 26,
+                                ),
+                                label: 'Map Info',
+                                labelColor: actionLabelColor,
+                                onTap: _showMetadataBottomSheet,
+                              ),
+                              _buildActionSquareButton(
+                                bgColor: const Color(0xFFEDE9FE),
+                                icon: const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedShare08,
+                                  color: Color(0xFF7C3AED),
+                                  size: 26,
+                                ),
+                                label: 'Share',
+                                labelColor: actionLabelColor,
+                                onTap: _sharePhoto,
+                              ),
+                              _buildActionSquareButton(
+                                bgColor: const Color(0xFFDCFCE7),
+                                icon: const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedRefresh,
+                                  color: Color(0xFF059669),
+                                  size: 26,
+                                ),
+                                label: 'Retake',
+                                labelColor: actionLabelColor,
+                                onTap: () => Navigator.of(context).pop(),
+                              ),
+                              _buildActionSquareButton(
+                                bgColor: _isSaved
+                                    ? Colors.green
+                                    : const Color(0xFF2563EB),
+                                icon: _isSaving
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : HugeIcon(
+                                        icon: _isSaved
+                                            ? HugeIcons.strokeRoundedCheck
+                                            : HugeIcons.strokeRoundedDownload01,
+                                        color: Colors.white,
+                                        size: 26,
+                                      ),
+                                label: _isSaving
+                                    ? 'Saving'
+                                    : (_isSaved ? 'Saved' : 'Download'),
+                                labelColor: actionLabelColor,
+                                onTap: _saveToGallery,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
                       ],
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: Image.file(
-                        widget.photoFile,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-
-          // Redesigned Glassmorphic Floating Action Dock
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 16),
-              child: _buildModernBottomBar(context, isDark),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTopGlassButton({
-    required dynamic icon,
-    required VoidCallback onTap,
-    required bool isDark,
-    Color? highlightColor,
-  }) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: isDark ? AppDesign.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(11),
-        border: Border.all(
-          color: isDark ? AppDesign.darkBorder : AppDesign.lightBorder,
-        ),
-        boxShadow: AppDesign.softShadow(isDark),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(11),
-          onTap: onTap,
-          child: Center(
-            child: HugeIcon(
-              icon: icon,
-              size: 17,
-              color: highlightColor ??
-                  (isDark
-                      ? AppDesign.darkTextPrimary
-                      : AppDesign.lightTextPrimary),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildModernBottomBar(BuildContext context, bool isDark) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppDesign.darkCard.withValues(alpha: 0.88)
-                : Colors.white.withValues(alpha: 0.94),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: isDark ? AppDesign.darkBorder : AppDesign.lightBorder,
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Retake Button
-              _buildDockButton(
-                icon: HugeIcons.strokeRoundedRefresh,
-                label: 'Retake',
-                onTap: () => Navigator.of(context).pop(),
-                isDark: isDark,
-              ),
-              const SizedBox(width: 8),
-
-              // Map & Info Button
-              _buildDockButton(
-                icon: HugeIcons.strokeRoundedLocation01,
-                label: 'Geodata',
-                onTap: _showMetadataBottomSheet,
-                isDark: isDark,
-                accentColor: AppDesign.accent,
-              ),
-              const SizedBox(width: 8),
-
-              // Share Button
-              _buildDockButton(
-                icon: HugeIcons.strokeRoundedShare01,
-                label: 'Share',
-                onTap: _sharePhoto,
-                isDark: isDark,
-              ),
-              const SizedBox(width: 12),
-
-              // Hero Save Button
-              Expanded(
-                child: _buildModernSaveButton(isDark),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDockButton({
-    required dynamic icon,
+  Widget _buildActionSquareButton({
+    required Color bgColor,
+    required Widget icon,
     required String label,
+    required Color labelColor,
     required VoidCallback onTap,
-    required bool isDark,
-    Color? accentColor,
   }) {
-    final iconColor = accentColor ??
-        (isDark ? AppDesign.darkTextPrimary : AppDesign.lightTextPrimary);
-    final textColor =
-        isDark ? AppDesign.darkTextSecondary : AppDesign.lightTextSecondary;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.07)
-                      : const Color(0xFFF1F5F9),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color:
-                        isDark ? AppDesign.darkBorder : AppDesign.lightBorder,
-                  ),
-                ),
-                child: Center(
-                  child: HugeIcon(
-                    icon: icon,
-                    size: 20,
-                    color: iconColor,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModernSaveButton(bool isDark) {
-    final bool isSaved = _isSaved;
-    final bool isSaving = _isSaving;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: (isSaving || isSaved) ? null : _saveToGallery,
-        borderRadius: BorderRadius.circular(24),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          height: 50,
-          decoration: BoxDecoration(
-            gradient: isSaved
-                ? const LinearGradient(
-                    colors: [Color(0xFF059669), Color(0xFF10B981)],
-                  )
-                : AppDesign.primaryGradient,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: AppDesign.glowShadow(
-              isSaved ? AppDesign.emerald : AppDesign.primary,
-              opacity: 0.45,
-            ),
-          ),
-          child: Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isSaving)
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                else
-                  HugeIcon(
-                    icon: isSaved
-                        ? HugeIcons.strokeRoundedCheckmarkCircle02
-                        : HugeIcons.strokeRoundedDownload01,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                const SizedBox(width: 8),
-                Text(
-                  isSaving ? 'Saving...' : (isSaved ? 'Saved' : 'Save Photo'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(18),
+            child: SizedBox(
+              width: 72,
+              height: 52,
+              child: Center(child: icon),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 7),
+        Text(
+          label,
+          style: TextStyle(
+            color: labelColor,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
