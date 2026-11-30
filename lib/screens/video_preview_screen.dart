@@ -98,8 +98,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
         : '';
     await Share.shareXFiles(
       [XFile(widget.videoFile.path)],
-      text:
-          '${locationText}🎥 Recorded with GPS Camera:\n$_playStoreUrl',
+      text: '$locationText🎥 Recorded with GPS Camera:\n$_playStoreUrl',
     );
   }
 
