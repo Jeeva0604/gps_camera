@@ -89,12 +89,17 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
     }
   }
 
+  static const String _playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.jera.gps_camera';
+
   Future<void> _shareVideo() async {
+    final locationText = widget.gpsData != null
+        ? '📍 GPS Video captured at ${widget.gpsData!.formattedCoordinates} - ${widget.gpsData!.fullAddress}\n\n'
+        : '';
     await Share.shareXFiles(
       [XFile(widget.videoFile.path)],
-      text: widget.gpsData != null
-          ? 'GPS Video captured at ${widget.gpsData!.formattedCoordinates} - ${widget.gpsData!.fullAddress}'
-          : 'GPS Video recorded with GPS Map Camera',
+      text:
+          '${locationText}🎥 Recorded with GPS Camera:\n$_playStoreUrl',
     );
   }
 

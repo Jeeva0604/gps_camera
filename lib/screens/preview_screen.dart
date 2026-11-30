@@ -52,11 +52,14 @@ class _PreviewScreenState extends State<PreviewScreen> {
     }
   }
 
+  static const String _playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.jera.gps_camera';
+
   Future<void> _sharePhoto() async {
     await Share.shareXFiles(
       [XFile(widget.photoFile.path)],
       text:
-          'GPS Photo captured at ${widget.gpsData.formattedCoordinates} - ${widget.gpsData.fullAddress}',
+          '📍 GPS Photo captured at ${widget.gpsData.formattedCoordinates} - ${widget.gpsData.fullAddress}\n\n📷 Captured with GPS Camera:\n$_playStoreUrl',
     );
   }
 
