@@ -290,9 +290,13 @@ class _CameraScreenState extends State<CameraScreen>
   Future<void> _checkLocationStatus() async {
     final enabled = await Geolocator.isLocationServiceEnabled();
     if (mounted) {
+      final wasDisabled = !_isLocationEnabled;
       setState(() {
         _isLocationEnabled = enabled;
       });
+      if (enabled && wasDisabled) {
+        _startLocationUpdates();
+      }
     }
   }
 
@@ -312,13 +316,8 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _promptEnableLocation() async {
-    final enabled = await LocationService.requestEnableLocation();
-    if (enabled && mounted) {
-      setState(() {
-        _isLocationEnabled = true;
-      });
-      _startLocationUpdates();
-    }
+    await LocationService.requestEnableLocation();
+    await _checkLocationStatus();
   }
 
   bool _isLocationDialogOpen = false;

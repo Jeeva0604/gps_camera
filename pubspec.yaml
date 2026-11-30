@@ -1,5 +1,5 @@
 name: gps_camera
-description: "A GPS Camera app for iOS and Android that embeds GPS coordinates, address, timestamp, and a map snapshot onto captured photos."
+
 publish_to: "none"
 version: 1.0.0+1
 

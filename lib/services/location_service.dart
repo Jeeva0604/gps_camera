@@ -255,13 +255,12 @@ class LocationService {
       return false;
     }
 
-    // 2. Open Android system location settings (GPS toggle)
+    // 2. Check if device location service (GPS) is enabled
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      // Open device location settings so user can toggle GPS on
       await Geolocator.openLocationSettings();
-      // Brief delay to allow settings screen to open
-      await Future.delayed(const Duration(milliseconds: 500));
-      return await Geolocator.isLocationServiceEnabled();
+      return false;
     }
 
     final hasPermission = permission == LocationPermission.always ||
